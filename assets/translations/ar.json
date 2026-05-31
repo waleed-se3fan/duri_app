@@ -1,0 +1,62 @@
+{
+  "shared": {
+    "get_started": "ابدأ الآن"
+  },
+  "onboarding": {
+    "onboarding_title_1": "رحلتك،\nمخططة بإتقان",
+    "onboarding_subtitle_1": "أنشئ ونظم رحلاتك بسهولة.\nابدأ الاستكشاف الآن!",
+    "onboarding_title_2": "اكتشف\nالأصدقاء بالقرب منك",
+    "onboarding_subtitle_2": "اعرف أين يسافر أصدقاؤك\nواستكشف العالم معهم.",
+    "onboarding_title_3": "ابق على اطلاع\nبأفضل الأماكن",
+    "onboarding_subtitle_3": "اكتشف الوجهات الرائجة والمعالم المهمة\nبتوصيات تناسب خططك."
+  },
+  "home": {
+    "home_title": "الرئيسية",
+    "app_name": "DURI",
+    "app_tagline": "إدارة ذكية للدور وقوائم الانتظار في المطاعم",
+    "feature_wait_times": "متابعة الأدوار في الوقت الفعلي",
+    "feature_notifications": "تنبيه الضيوف فوراً",
+    "feature_reports": "تقارير واضحة لكل وردية",
+    "welcome_title": "مرحباً بعودتك!",
+    "welcome_subtitle": "قم بتسجيل الدخول للوصول إلى لوحة التحكم",
+    "email_label": "البريد الإلكتروني",
+    "email_hint": "أدخل بريدك الإلكتروني",
+    "email_required": "البريد الإلكتروني مطلوب",
+    "email_invalid": "أدخل بريداً إلكترونياً صحيحاً",
+    "password_label": "كلمة المرور",
+    "password_hint": "أدخل كلمة المرور",
+    "password_required": "كلمة المرور مطلوبة",
+    "login_button": "تسجيل الدخول",
+    "login_disabled_message": "تم تعطيل المصادقة حالياً.",
+    "rights": "2026 DURI - جميع الحقوق محفوظة"
+  },
+  "auth": {
+    "log_in": "تسجيل الدخول",
+    "log_in_subtitle": "أدخل بريدك الإلكتروني وكلمة المرور",
+    "email": "البريد الإلكتروني",
+    "email_required": "البريد الإلكتروني مطلوب",
+    "email_invalid": "أدخل بريداً إلكترونياً صحيحاً",
+    "password": "كلمة المرور",
+    "password_required": "كلمة المرور مطلوبة",
+    "password_too_short": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+    "remember_me": "تذكرني",
+    "forgot_password": "نسيت كلمة المرور",
+    "login_button": "دخول",
+    "dont_have_account": "ليس لديك حساب؟ ",
+    "sign_up": "إنشاء حساب",
+    "create_account": "إنشاء حساب",
+    "create_account_subtitle": "أنشئ حساباً جديداً للبدء.",
+    "name": "الاسم",
+    "name_required": "الاسم مطلوب",
+    "confirm_password": "تأكيد كلمة المرور",
+    "confirm_password_required": "تأكيد كلمة المرور مطلوب",
+    "passwords_do_not_match": "كلمتا المرور غير متطابقتين",
+    "create_account_button": "إنشاء الحساب",
+    "already_have_account": "لديك حساب بالفعل؟ ",
+    "sign_in": "تسجيل الدخول",
+    "or_continue_with": "أو تابع باستخدام حساب",
+    "forgot_password_title": "نسيت كلمة المرور",
+    "forgot_password_subtitle": "أدخل بريدك الإلكتروني لاستلام رابط إعادة التعيين\nواستعادة الوصول إلى حسابك.",
+    "reset_link_sent": "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني."
+  }
+}
