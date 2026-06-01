@@ -11,11 +11,12 @@ abstract class AuthRepository {
     required String password,
   });
 
-  /// Sign up with email, password, and optional name
+  /// Sign up with name, email, password, and phone
   FutureEither<AppUser> signUp({
     required String name,
     required String email,
     required String password,
+    required String phone,
   });
 
   /// Send a password reset email
@@ -25,8 +26,7 @@ abstract class AuthRepository {
 
   /// Sign out the current user
   FutureEither<void> logout();
-  
+
   /// Check if the user is currently authenticated natively
   FutureEither<AppUser?> checkAuthState();
 }
-

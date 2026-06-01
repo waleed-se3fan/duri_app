@@ -22,21 +22,37 @@ class AppConfig {
     );
 
     dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          AppLogger.info('🌐 [DIO] REQUEST[${options.method}] => PATH: ${options.path}');
+      QueuedInterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final result =
+              await SecureStorageService.instance.read('jwt_token');
+          result.fold(
+            (_) {},
+            (token) {
+              if (token != null && token.isNotEmpty) {
+                options.headers['Authorization'] = 'Bearer $token';
+              }
+            },
+          );
           return handler.next(options);
         },
         onResponse: (response, handler) {
-          AppLogger.info('✅ [DIO] RESPONSE[${response.statusCode}] => PATH: ${response.requestOptions.path}');
+          AppLogger.info(
+            '✅ [DIO] RESPONSE[${response.statusCode}] => PATH: ${response.requestOptions.path}',
+          );
           return handler.next(response);
         },
-        onError: (DioException e, handler) {
+        onError: (DioException e, handler) async {
           final statusCode = e.response?.statusCode;
-          final isAuthMe = e.requestOptions.path.endsWith('/auth/me');
+          final isProfileCheck =
+              e.requestOptions.path.endsWith('/users/me');
 
-          if (isAuthMe) {
-            AppLogger.info('🔒 [DIO] Auth check (/auth/me) resolved as unauthenticated (status: ${statusCode ?? 'connection'})');
+          // Treat a failed profile-check as simply unauthenticated, not an error.
+          if (isProfileCheck) {
+            AppLogger.info(
+              '🔒 [DIO] Profile check (/users/me) resolved as unauthenticated'
+              ' (status: ${statusCode ?? 'connection'})',
+            );
             return handler.resolve(
               Response(
                 requestOptions: e.requestOptions,
@@ -46,12 +62,30 @@ class AppConfig {
             );
           }
 
+          // On 401, clear the stored token so stale sessions are removed.
           if (statusCode == 401) {
-            AppLogger.info('🔒 [DIO] Unauthorized (unauthenticated) => PATH: ${e.requestOptions.path}');
+            AppLogger.info(
+              '🔒 [DIO] Unauthorized — clearing token => PATH: ${e.requestOptions.path}',
+            );
+            await SecureStorageService.instance.delete('jwt_token');
           } else {
-            AppLogger.warning('⚠️ [DIO] ERROR[${statusCode ?? 'connection'}] => PATH: ${e.requestOptions.path}');
+            AppLogger.warning(
+              '⚠️ [DIO] ERROR[${statusCode ?? 'connection'}] => PATH: ${e.requestOptions.path}',
+            );
           }
           return handler.next(e);
+        },
+      ),
+    );
+
+    // Log outgoing requests.
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          AppLogger.info(
+            '🌐 [DIO] REQUEST[${options.method}] => PATH: ${options.path}',
+          );
+          return handler.next(options);
         },
       ),
     );

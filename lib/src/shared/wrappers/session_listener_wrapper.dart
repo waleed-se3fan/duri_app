@@ -1,8 +1,6 @@
+import 'package:duri/src/features/auth/presentation/bloc/session_bloc.dart';
 import 'package:duri/src/imports/core_imports.dart';
 import 'package:duri/src/imports/packages_imports.dart';
-
-import 'package:duri/src/features/auth/presentation/providers/session_bloc.dart';
-
 
 class SessionListenerWrapper extends StatelessWidget {
   final Widget child;
@@ -16,7 +14,7 @@ class SessionListenerWrapper extends StatelessWidget {
         if (state.status != SessionStatus.unknown) {
           if (!kIsWeb) FlutterNativeSplash.remove();
           if (state.status == SessionStatus.authenticated) {
-            context.go(AppRoutes.home);
+            context.go(AppRoutes.dashboard);
           } else if (state.status == SessionStatus.unauthenticated) {
             context.go(AppRoutes.onboarding);
           }

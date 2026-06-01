@@ -3,48 +3,10 @@ import 'package:duri/src/imports/imports.dart';
 import 'package:duri/src/features/auth/domain/entities/user.dart';
 import 'package:duri/src/features/auth/domain/repositories/auth_repository.dart';
 
-/// Session events
-abstract class SessionEvent extends Equatable {
-  const SessionEvent();
-  @override
-  List<Object?> get props => [];
-}
+part 'session_event.dart';
+part 'session_state.dart';
 
-class SessionCheckRequested extends SessionEvent {
-  const SessionCheckRequested();
-}
-
-class SessionUserChanged extends SessionEvent {
-  final AppUser? user;
-  const SessionUserChanged(this.user);
-  @override
-  List<Object?> get props => [user];
-}
-
-class SessionLogoutRequested extends SessionEvent {
-  const SessionLogoutRequested();
-}
-
-/// Session states
-enum SessionStatus { unknown, authenticated, unauthenticated }
-
-class SessionState extends Equatable {
-  final SessionStatus status;
-  final AppUser? user;
-
-  const SessionState({
-    this.status = SessionStatus.unknown,
-    this.user,
-  });
-
-  const SessionState.unknown() : this();
-  const SessionState.authenticated(AppUser user) : this(status: SessionStatus.authenticated, user: user);
-  const SessionState.unauthenticated() : this(status: SessionStatus.unauthenticated);
-
-  @override
-  List<Object?> get props => [status, user];
-}
-
+/// Business Logic Component for managing the user's session.
 class SessionBloc extends Bloc<SessionEvent, SessionState> {
   final AuthRepository _repository;
   StreamSubscription<AppUser?>? _authSub;
@@ -108,4 +70,3 @@ class SessionBloc extends Bloc<SessionEvent, SessionState> {
     return super.close();
   }
 }
-

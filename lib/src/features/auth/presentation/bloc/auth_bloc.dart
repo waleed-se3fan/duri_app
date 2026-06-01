@@ -1,12 +1,17 @@
 import 'package:duri/src/imports/core_imports.dart';
 import 'package:duri/src/imports/packages_imports.dart';
-
 import 'package:duri/src/features/auth/domain/repositories/auth_repository.dart';
 
+part 'auth_event.dart';
+part 'auth_state.dart';
+
+/// Business Logic Component for managing authentication state and actions.
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _repository;
 
-  AuthBloc({required AuthRepository repository}) : _repository = repository, super(const AuthState.initial()) {
+  AuthBloc({required AuthRepository repository})
+      : _repository = repository,
+        super(const AuthState.initial()) {
     on<LoginRequested>(_onLoginRequested);
     on<SignUpRequested>(_onSignUpRequested);
     on<ForgotPasswordRequested>(_onForgotPasswordRequested);
@@ -17,9 +22,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(state.copyWith(isLoading: true));
-    
-    final result = await _repository.login(email: event.email, password: event.password);
-    
+
+    final result =
+        await _repository.login(email: event.email, password: event.password);
+
     result.fold(
       (failure) {
         emit(state.copyWith(isLoading: false));
@@ -30,6 +36,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (user) {
         emit(state.copyWith(isLoading: false));
         if (event.context.mounted) {
+          showToast(
+            event.context,
+            message: 'auth.login_success'.tr(),
+            status: 'success',
+          );
           event.context.go(AppRoutes.home);
         }
       },
@@ -41,9 +52,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(state.copyWith(isLoading: true));
-    
-    final result = await _repository.signUp(name: event.name, email: event.email, password: event.password);
-    
+
+    final result = await _repository.signUp(
+      name: event.name,
+      email: event.email,
+      password: event.password,
+      phone: event.phone,
+    );
+
     result.fold(
       (failure) {
         emit(state.copyWith(isLoading: false));
@@ -54,7 +70,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (user) {
         emit(state.copyWith(isLoading: false));
         if (event.context.mounted) {
-          event.context.go(AppRoutes.home);
+          event.context.go(AppRoutes.dashboard);
         }
       },
     );
@@ -65,9 +81,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(state.copyWith(isLoading: true));
-    
+
     final result = await _repository.forgotPassword(email: event.email);
-    
+
     result.fold(
       (failure) {
         emit(state.copyWith(isLoading: false));
@@ -78,7 +94,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (success) {
         emit(state.copyWith(isLoading: false));
         if (event.context.mounted) {
-          showToast(event.context, message: 'Password reset link sent successfully', status: 'success');
+          showToast(event.context,
+              message: 'Password reset link sent successfully',
+              status: 'success');
         }
         if (event.context.mounted) {
           event.context.go(AppRoutes.login);
@@ -87,42 +105,3 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 }
-
-abstract class AuthEvent extends Equatable {
-  const AuthEvent();
-  @override
-  List<Object> get props => [];
-}
-
-class LoginRequested extends AuthEvent {
-  final BuildContext context;
-  final String email;
-  final String password;
-  const LoginRequested({required this.context, required this.email, required this.password});
-}
-
-class SignUpRequested extends AuthEvent {
-  final BuildContext context;
-  final String name;
-  final String email;
-  final String password;
-  const SignUpRequested({required this.context, required this.name, required this.email, required this.password});
-}
-
-class ForgotPasswordRequested extends AuthEvent {
-  final BuildContext context;
-  final String email;
-  const ForgotPasswordRequested({required this.context, required this.email});
-}
-
-class AuthState extends Equatable {
-  final bool isLoading;
-  const AuthState({required this.isLoading});
-  const AuthState.initial() : isLoading = false;
-  AuthState copyWith({bool? isLoading}) {
-    return AuthState(isLoading: isLoading ?? this.isLoading);
-  }
-  @override
-  List<Object?> get props => [isLoading];
-}
-

@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:duri/src/features/auth/domain/entities/user.dart';
+import 'package:duri/src/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:duri/src/features/auth/presentation/bloc/session_bloc.dart';
 import 'package:duri/src/imports/imports.dart';
-import 'package:duri/src/core/i18n/locale_keys.g.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -9,6 +11,10 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colors;
+    final sessionState = context.watch<SessionBloc>().state;
+    final user = sessionState.user;
+    final isAuthenticated = sessionState.status == SessionStatus.authenticated;
+
     final textDirection = context.locale.languageCode == 'ar'
         ? TextDirection.rtl
         : TextDirection.ltr;
@@ -18,25 +24,43 @@ class HomePage extends StatelessWidget {
         backgroundColor: colorScheme.surface,
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 900;
+            final isWide = constraints.maxWidth >= 950;
             final content = isWide
-                ? const Row(
-                    children: [
-                      Expanded(
-                        flex: 7,
-                        child: _BrandPanel(),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: _LoginPanel(),
-                      ),
-                    ],
+                ? Row(
+                    children: context.locale.languageCode == 'ar'
+                        ? [
+                            Expanded(
+                              flex: 3,
+                              child: isAuthenticated
+                                  ? _ProfilePanel(user: user!)
+                                  : const _LoginPanel(),
+                            ),
+                            const Expanded(
+                              flex: 7,
+                              child: _BrandPanel(),
+                            ),
+                          ]
+                        : [
+                            const Expanded(
+                              flex: 7,
+                              child: _BrandPanel(),
+                            ),
+                            Expanded(
+                              flex: 3,
+                              child: isAuthenticated
+                                  ? _ProfilePanel(user: user!)
+                                  : const _LoginPanel(),
+                            ),
+                          ],
                   )
-                : const SingleChildScrollView(
+                : SingleChildScrollView(
                     child: Column(
                       children: [
-                        _BrandPanel(isCompact: true),
-                        _LoginPanel(isCompact: true),
+                        const _BrandPanel(isCompact: true),
+                        if (isAuthenticated)
+                          _ProfilePanel(user: user!)
+                        else
+                          const _LoginPanel(isCompact: true),
                       ],
                     ),
                   );
@@ -79,6 +103,7 @@ class _BrandPanel extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: 420.w),
                 child: Column(
+                  //   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const _BrandLogo(),
@@ -105,19 +130,19 @@ class _BrandPanel extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: AppSpacing.xxl),
-                    _FeatureRow(
+                    const _FeatureRow(
                       icon: Icons.schedule_rounded,
-                      labelKey: 'home.feature_wait_times'.tr(),
+                      labelKey: 'home.feature_wait_times',
                     ),
                     SizedBox(height: AppSpacing.lg),
-                    _FeatureRow(
+                    const _FeatureRow(
                       icon: Icons.notifications_active_rounded,
-                      labelKey: 'home.feature_notifications'.tr(),
+                      labelKey: 'home.feature_notifications',
                     ),
                     SizedBox(height: AppSpacing.lg),
-                    _FeatureRow(
+                    const _FeatureRow(
                       icon: Icons.query_stats_rounded,
-                      labelKey: 'home.feature_reports'.tr(),
+                      labelKey: 'home.feature_reports',
                     ),
                   ],
                 ),
@@ -135,127 +160,16 @@ class _BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colors;
+    final isArabic = context.locale.languageCode == 'ar';
+    final logoPath =
+        isArabic ? 'assets/images/logo_ar.png' : 'assets/images/logo_en.png';
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: AppBorders.xl,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.secondary.withValues(alpha: 0.26),
-            blurRadius: 52.r,
-            spreadRadius: 4.r,
-          ),
-          BoxShadow(
-            color: colorScheme.primary.withValues(alpha: 0.36),
-            blurRadius: 38.r,
-            offset: Offset(0, 14.h),
-          ),
-        ],
-      ),
-      child: _DuriMark(size: 120.r),
+    return Image.asset(
+      logoPath,
+      width: 150.r,
+      height: 150.r,
+      fit: BoxFit.contain,
     );
-  }
-}
-
-class _DuriMark extends StatelessWidget {
-  const _DuriMark({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colors;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.primary,
-        borderRadius: AppBorders.xl,
-      ),
-      child: SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _DuriMarkPainter(
-            color: colorScheme.secondary,
-            shadowColor: AppBrandColors.navy.withValues(alpha: 0.24),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DuriMarkPainter extends CustomPainter {
-  const _DuriMarkPainter({
-    required this.color,
-    required this.shadowColor,
-  });
-
-  final Color color;
-  final Color shadowColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final eyePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    final shadowPaint = Paint()
-      ..color = shadowColor
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = size.width * 0.12;
-    final smilePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = size.width * 0.12;
-
-    final eyeSize = Size(size.width * 0.13, size.height * 0.23);
-    final eyeRadius = Radius.circular(size.width * 0.018);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * 0.33,
-          size.height * 0.27,
-          eyeSize.width,
-          eyeSize.height,
-        ),
-        eyeRadius,
-      ),
-      eyePaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * 0.55,
-          size.height * 0.27,
-          eyeSize.width,
-          eyeSize.height,
-        ),
-        eyeRadius,
-      ),
-      eyePaint,
-    );
-
-    final smileRect = Rect.fromCenter(
-      center: Offset(size.width * 0.5, size.height * 0.56),
-      width: size.width * 0.5,
-      height: size.height * 0.45,
-    );
-    canvas
-      ..drawArc(
-        smileRect.shift(Offset(0, size.height * 0.02)),
-        0,
-        math.pi,
-        false,
-        shadowPaint,
-      )
-      ..drawArc(smileRect, 0, math.pi, false, smilePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _DuriMarkPainter oldDelegate) {
-    return color != oldDelegate.color || shadowColor != oldDelegate.shadowColor;
   }
 }
 
@@ -316,18 +230,7 @@ class _FeatureRow extends StatelessWidget {
     final textTheme = context.textTheme;
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          labelKey.tr(),
-          textAlign: TextAlign.end,
-          style: textTheme.bodyLarge?.copyWith(
-            color: colorScheme.onPrimary.withValues(alpha: 0.72),
-            fontSize: 15.sp,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        SizedBox(width: AppSpacing.md),
         DecoratedBox(
           decoration: BoxDecoration(
             color: AppBrandColors.deepBlue.withValues(alpha: 0.82),
@@ -340,6 +243,16 @@ class _FeatureRow extends StatelessWidget {
               color: colorScheme.secondary,
               size: 20.sp,
             ),
+          ),
+        ),
+        SizedBox(width: AppSpacing.md),
+        Text(
+          labelKey.tr(),
+          textAlign: TextAlign.end,
+          style: textTheme.bodyLarge?.copyWith(
+            color: colorScheme.onPrimary.withValues(alpha: 0.72),
+            fontSize: 15.sp,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -369,13 +282,22 @@ class _LoginPanelState extends State<_LoginPanel> {
   }
 
   void _submit() {
-    if (_formKey.currentState?.validate() ?? false) {
-      context.showSuccessSnackBar('home.login_disabled_message'.tr());
-    }
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    context.read<AuthBloc>().add(
+          LoginRequested(
+            context: context,
+            email: _emailController.text,
+            password: _passwordController.text,
+          ),
+        );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.select(
+      (AuthBloc bloc) => bloc.state.isLoading,
+    );
     final colorScheme = context.colors;
     final textTheme = context.textTheme;
 
@@ -432,8 +354,9 @@ class _LoginPanelState extends State<_LoginPanel> {
                     SizedBox(height: AppSpacing.xl),
                     _CredentialInput(
                       controller: _emailController,
-                      labelKey: 'auth.email'.tr(),
-                      hintKey: 'auth.email_hint'.tr(),
+                      enabled: !isLoading,
+                      labelKey: 'auth.email',
+                      hintKey: 'home.email_hint',
                       icon: Icons.mail_rounded,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
@@ -451,8 +374,9 @@ class _LoginPanelState extends State<_LoginPanel> {
                     SizedBox(height: AppSpacing.lg),
                     _CredentialInput(
                       controller: _passwordController,
-                      labelKey: 'auth.password'.tr(),
-                      hintKey: 'auth.password_hint'.tr(),
+                      enabled: !isLoading,
+                      labelKey: 'auth.password',
+                      hintKey: 'home.password_hint',
                       icon: Icons.lock_rounded,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
@@ -467,7 +391,8 @@ class _LoginPanelState extends State<_LoginPanel> {
                     SizedBox(height: AppSpacing.xl),
                     AppButton(
                       label: 'auth.log_in'.tr(),
-                      onPressed: _submit,
+                      isLoading: isLoading,
+                      onPressed: isLoading ? null : _submit,
                       height: ButtonSize.large,
                       isFullWidth: true,
                       prefixIcon: Icon(
@@ -478,7 +403,7 @@ class _LoginPanelState extends State<_LoginPanel> {
                     ),
                     SizedBox(height: AppSpacing.xxl),
                     Text(
-                      'auth.rights'.tr(),
+                      'home.rights'.tr(),
                       textAlign: TextAlign.center,
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant
@@ -506,6 +431,7 @@ class _CredentialInput extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.obscureText = false,
+    this.enabled = true,
     this.validator,
     this.onFieldSubmitted,
   });
@@ -517,6 +443,7 @@ class _CredentialInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final bool obscureText;
+  final bool enabled;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onFieldSubmitted;
 
@@ -543,6 +470,7 @@ class _CredentialInput extends StatelessWidget {
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           obscureText: obscureText,
+          enabled: enabled,
           validator: validator,
           onFieldSubmitted: onFieldSubmitted,
           textAlign: TextAlign.end,
@@ -552,6 +480,159 @@ class _CredentialInput extends StatelessWidget {
               icon,
               color: colorScheme.onSurfaceVariant,
             ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfilePanel extends StatelessWidget {
+  const _ProfilePanel({required this.user});
+
+  final AppUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colors;
+    final textTheme = context.textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.xxl,
+          vertical: AppSpacing.xl,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 400.w),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CircleAvatar(
+                  radius: 50.r,
+                  backgroundColor: colorScheme.primary.withValues(alpha: 0.1),
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: 50.sp,
+                    color: colorScheme.primary,
+                  ),
+                ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
+                SizedBox(height: AppSpacing.xl),
+                Text(
+                  'home.welcome_title'.tr(),
+                  textAlign: TextAlign.center,
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Text(
+                  user.name ?? user.email,
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.xxl),
+                Container(
+                  padding: EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.5,
+                    ),
+                    borderRadius: AppBorders.lg,
+                    border: Border.all(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      _ProfileRow(
+                        label: 'Email',
+                        value: user.email,
+                        icon: Icons.email_outlined,
+                      ),
+                      Divider(height: AppSpacing.lg),
+                      _ProfileRow(
+                        label: 'User ID',
+                        value: user.id,
+                        icon: Icons.fingerprint_rounded,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: AppSpacing.xxl),
+                AppButton(
+                  label: 'Sign Out',
+                  height: ButtonSize.large,
+                  isFullWidth: true,
+                  prefixIcon: Icon(
+                    Icons.logout_rounded,
+                    color: colorScheme.onPrimary,
+                    size: 20.sp,
+                  ),
+                  onPressed: () {
+                    context.read<SessionBloc>().add(
+                          const SessionLogoutRequested(),
+                        );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileRow extends StatelessWidget {
+  const _ProfileRow({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colors;
+    final textTheme = context.textTheme;
+
+    return Row(
+      children: [
+        Icon(icon, color: colorScheme.onSurfaceVariant, size: 20.sp),
+        SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                value,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
         ),
       ],

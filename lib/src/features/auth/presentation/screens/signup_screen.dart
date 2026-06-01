@@ -1,230 +1,187 @@
 import 'package:duri/src/imports/core_imports.dart';
 import 'package:duri/src/imports/packages_imports.dart';
+import 'package:duri/src/features/auth/presentation/bloc/auth_bloc.dart';
 
-import 'package:duri/src/features/auth/presentation/providers/auth_bloc.dart';
-
-class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+class SignUpScreen extends StatefulWidget {
+  const SignUpScreen({super.key});
 
   @override
-  State<SignupScreen> createState() => _SignupScreenState();
+  State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-class _SignupScreenState extends State<SignupScreen> {
+class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
+  void _handleSignUp() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    context.read<AuthBloc>().add(
+          SignUpRequested(
+            context: context,
+            name: _nameController.text,
+            email: _emailController.text,
+            phone: _phoneController.text,
+            password: _passwordController.text,
+          ),
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isLoading = context.select((AuthBloc bloc) => bloc.state.isLoading);
-
+    final isLoading = context.select(
+      (AuthBloc bloc) => bloc.state.isLoading,
+    );
     final cs = context.theme.colorScheme;
     final tt = context.theme.textTheme;
 
-    Future<void> handleSignup() async {
-      if (!(_formKey.currentState?.validate() ?? false)) return;
-      
-
-      context.read<AuthBloc>().add(
-        SignUpRequested(
-          context: context, 
-          name: _nameController.text,
-          email: _emailController.text, 
-          password: _passwordController.text,
-        ),
-      );
-    }
-
-    return _SignupView(
-      formKey: _formKey,
-      nameController: _nameController,
-      emailController: _emailController,
-      passwordController: _passwordController,
-      confirmPasswordController: _confirmPasswordController,
-      obscurePassword: _obscurePassword,
-      obscureConfirmPassword: _obscureConfirmPassword,
-      isLoading: isLoading,
-      onToggleObscure: () => setState(() => _obscurePassword = !_obscurePassword),
-      onToggleConfirmObscure: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
-      onSignup: handleSignup,
-      cs: cs,
-      tt: tt,
-    );
-  }
-}
-
-class _SignupView extends StatelessWidget {
-  const _SignupView({
-    required this.formKey,
-    required this.nameController,
-    required this.emailController,
-    required this.passwordController,
-    required this.confirmPasswordController,
-    required this.obscurePassword,
-    required this.obscureConfirmPassword,
-    required this.isLoading,
-    required this.onToggleObscure,
-    required this.onToggleConfirmObscure,
-    required this.onSignup,
-    required this.cs,
-    required this.tt,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final TextEditingController nameController;
-  final TextEditingController emailController;
-  final TextEditingController passwordController;
-  final TextEditingController confirmPasswordController;
-  final bool obscurePassword;
-  final bool obscureConfirmPassword;
-  final bool isLoading;
-  final VoidCallback onToggleObscure;
-  final VoidCallback onToggleConfirmObscure;
-  final VoidCallback onSignup;
-  final ColorScheme cs;
-  final TextTheme tt;
-
-  @override
-  Widget build(BuildContext context) {
     return WebResponsiveLayout(
-      bannerTitle: 'auth.sign_up'.tr(),
-      bannerSubtitle: 'auth.sign_up_subtitle'.tr(),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            'auth.sign_up'.tr(),
-            style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: AppSpacing.sm.h),
-          Text(
-            'auth.sign_up_subtitle'.tr(),
-            textAlign: TextAlign.center,
-            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
-          SizedBox(height: AppSpacing.xxxl.h),
-          Form(
-            key: formKey,
-            child: Column(
-              children: [
-                AppTextField(
-                  controller: nameController,
-                  enabled: !isLoading,
-                  label: 'auth.name'.tr(),
-                  prefixIcon: const Icon(Icons.person_outline),
-                  validator: (v) {
-                    if (AppUtils.isBlank(v)) {
-                      return 'auth.name_required'.tr();
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: AppSpacing.md.h),
-                AppTextField(
-                  controller: emailController,
-                  enabled: !isLoading,
-                  label: 'auth.email'.tr(),
-                  prefixIcon: const Icon(Icons.email_outlined),
-                  validator: (v) {
-                    if (AppUtils.isBlank(v)) {
-                      return 'auth.email_required'.tr();
-                    }
-                    if (!AppUtils.isValidEmail(v!)) {
-                      return 'auth.email_invalid'.tr();
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: AppSpacing.md.h),
-                AppTextField(
-                  controller: passwordController,
-                  enabled: !isLoading,
-                  label: 'auth.password'.tr(),
-                  obscureText: obscurePassword,
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(obscurePassword ? Icons.visibility_off : Icons.visibility),
-                    onPressed: onToggleObscure,
-                  ),
-                   validator: (v) {
-                    if (AppUtils.isBlank(v)) {
-                      return 'auth.password_required'.tr();
-                    }
-                    if (v!.length < 6) {
-                      return 'auth.password_too_short'.tr();
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: AppSpacing.md.h),
-                AppTextField(
-                  controller: confirmPasswordController,
-                  enabled: !isLoading,
-                  label: 'auth.confirm_password'.tr(),
-                  obscureText: obscureConfirmPassword,
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(obscureConfirmPassword ? Icons.visibility_off : Icons.visibility),
-                    onPressed: onToggleConfirmObscure,
-                  ),
-                   validator: (v) {
-                    if (AppUtils.isBlank(v)) {
-                      return 'auth.confirm_password_required'.tr();
-                    }
-                    if (v != passwordController.text) {
-                      return 'auth.passwords_do_not_match'.tr();
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-                AppButton(
-                  label: 'Sign Up',
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : onSignup,
-                  width: ButtonSize.large,
-                  isFullWidth: false,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: AppSpacing.xxxl.h),
-          InkWell(
-            onTap: () {
-              context.push(AppRoutes.login);
-            },
-            child: RichText(
-              text: TextSpan(
-                text: 'auth.already_have_account'.tr(),
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                children: [
-                  TextSpan(
-                    text: 'auth.log_in'.tr(),
-                    style: TextStyle(
-                      color: cs.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+      bannerTitle: 'auth.create_account'.tr(),
+      bannerSubtitle: 'auth.create_account_subtitle'.tr(),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'auth.create_account'.tr(),
+              style: tt.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: cs.onSurface,
               ),
             ),
-          ),
-          SizedBox(height: AppSpacing.xl.h),
-        ],
+            SizedBox(height: AppSpacing.xxl.h),
+            AppTextField(
+              controller: _nameController,
+              enabled: !isLoading,
+              label: 'auth.name'.tr(),
+              prefixIcon: const Icon(Icons.person_outline),
+              validator: (v) {
+                if (AppUtils.isBlank(v)) {
+                  return 'auth.name_required'.tr();
+                }
+                return null;
+              },
+            ),
+            SizedBox(height: AppSpacing.md.h),
+            AppTextField(
+              controller: _phoneController,
+              enabled: !isLoading,
+              label: 'auth.phone'.tr(),
+              prefixIcon: const Icon(Icons.phone_outlined),
+              keyboardType: TextInputType.phone,
+              validator: (v) {
+                if (AppUtils.isBlank(v)) {
+                  return 'auth.phone_required'.tr();
+                }
+                final regExp = RegExp(r'^\+?[1-9]\d{1,14}$');
+                if (!regExp.hasMatch(v!.trim())) {
+                  return 'auth.phone_invalid'.tr();
+                }
+                return null;
+              },
+            ),
+            SizedBox(height: AppSpacing.md.h),
+            AppTextField(
+              controller: _emailController,
+              enabled: !isLoading,
+              label: 'auth.email'.tr(),
+              prefixIcon: const Icon(Icons.email_outlined),
+              keyboardType: TextInputType.emailAddress,
+              validator: (v) {
+                if (!AppUtils.isBlank(v) && !AppUtils.isValidEmail(v!)) {
+                  return 'auth.email_invalid'.tr();
+                }
+                return null;
+              },
+            ),
+            SizedBox(height: AppSpacing.md.h),
+            AppTextField(
+              controller: _passwordController,
+              enabled: !isLoading,
+              label: 'auth.password'.tr(),
+              obscureText: _obscurePassword,
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                ),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+              ),
+              validator: (v) {
+                if (AppUtils.isBlank(v)) {
+                  return 'auth.password_required'.tr();
+                }
+                if (v!.length < 6) {
+                  return 'auth.password_too_short'.tr();
+                }
+                return null;
+              },
+            ),
+            SizedBox(height: AppSpacing.md.h),
+            AppTextField(
+              controller: _confirmPasswordController,
+              enabled: !isLoading,
+              label: 'auth.confirm_password'.tr(),
+              obscureText: _obscurePassword,
+              prefixIcon: const Icon(Icons.lock_outline),
+              validator: (v) {
+                if (AppUtils.isBlank(v)) {
+                  return 'auth.confirm_password_required'.tr();
+                }
+                if (v != _passwordController.text) {
+                  return 'auth.passwords_do_not_match'.tr();
+                }
+                return null;
+              },
+            ),
+            SizedBox(height: AppSpacing.xl.h),
+            AppButton(
+              label: 'auth.create_account_button'.tr(),
+              isLoading: isLoading,
+              onPressed: isLoading ? null : _handleSignUp,
+              width: ButtonSize.large,
+              isFullWidth: true,
+            ),
+            SizedBox(height: AppSpacing.xl.h),
+            InkWell(
+              onTap: () {
+                context.push(AppRoutes.login);
+              },
+              child: RichText(
+                text: TextSpan(
+                  text: 'auth.already_have_account'.tr(),
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  children: [
+                    TextSpan(
+                      text: 'auth.sign_in'.tr(),
+                      style: TextStyle(
+                        color: cs.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

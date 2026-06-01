@@ -30,12 +30,18 @@ class _AppState extends State<App> {
       darkTheme: buildDarkTheme(primaryColorHex: '#116FA7'),
       themeMode: ThemeMode.system,
       routerConfig: appRouter,
-      localizationsDelegates: context.localizationDelegates,
+      localizationsDelegates: [
+        ...context.localizationDelegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       builder: (context, child) {
         Widget current = child!;
         current = SkeletonWrapper(child: current);
+        current = SessionListenerWrapper(child: current);
         return current;
       },
     );
